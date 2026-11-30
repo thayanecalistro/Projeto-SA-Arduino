@@ -92,3 +92,42 @@ void setup() {
   delay(200);
   carroBloqueandoAnterior = (analogRead(PINO_LDR) < LIMIAR_BLOQUEIO);
 }
+
+void loop() {
+  int leituraLDR = analogRead(PINO_LDR);
+  Serial.println(leituraLDR);
+
+
+  bool carroBloqueandoAtual = (leituraLDR < LIMIAR_BLOQUEIO);
+
+
+  if (carroBloqueandoAtual && !carroBloqueandoAnterior) {
+    if (carrosDentro < LIMITE_VAGAS) {
+      carrosDentro++;
+
+
+      for (int i = 0; i < 7; i++) {
+        digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
+      }
+
+
+      tone(PINO_BUZZER, 1200, 150);
+      delay(170);
+      tone(PINO_BUZZER, 1600, 150);
+
+
+      abrirEFecharCancela();
+    } else {
+      cancela.write(ANGULO_FECHADA);
+      digitalWrite(PINO_LED_VERM, HIGH);
+      digitalWrite(PINO_LED_VERD, LOW);
+
+
+      for (int i = 0; i < 3; i++) {
+        tone(PINO_BUZZER, 450, 180);
+        delay(240);
+      }
+    }
+  }
+  
+}
