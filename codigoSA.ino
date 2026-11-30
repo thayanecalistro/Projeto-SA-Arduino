@@ -129,5 +129,29 @@ void loop() {
       }
     }
   }
-  
+    carroBloqueandoAnterior = carroBloqueandoAtual;
+
+
+  bool botaoSaidaAtual = digitalRead(PINO_BOTAO_SAIDA);
+  if (botaoSaidaAnterior == HIGH && botaoSaidaAtual == LOW) {
+    if (carrosDentro > 0) {
+      carrosDentro--;
+
+
+      for (int i = 0; i < 7; i++) {
+        digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
+      }
+
+
+      tone(PINO_BUZZER, 1000, 120);
+      delay(140);
+      tone(PINO_BUZZER, 750, 150);
+
+
+      abrirEFecharCancela();
+    }
+    delay(200);
+  }
+  botaoSaidaAnterior = botaoSaidaAtual;
 }
+  
