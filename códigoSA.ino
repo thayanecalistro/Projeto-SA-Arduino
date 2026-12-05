@@ -1,17 +1,21 @@
 // C++ code
-//
+// Estacionamento com Servo, LDR, Visor 7 Segmentos (Anodo Comum), LEDs, Botao de Saida e Buzzer
+
 
 #include <Servo.h>
 
+
 const int PINO_BUZZER      = 2;
-const int PINO_BOTAO_SAIDA = 3; 
+const int PINO_BOTAO_SAIDA = 3; // Botao ligado ao pino 3 e ao GND (INPUT_PULLUP)
 const int PINO_SERVO       = 4;
 const int PINO_LED_VERM    = 5;
 const int PINO_LED_VERD    = 6;
 const int PINO_LDR         = A0;
 
+
 // Ordem dos pinos do visor: {pino 7 = C, pino 8 = E, pino 9 = D, pino 10 = G, pino 11 = F, pino 12 = B, pino 13 = A}
 const int pinosDisplay[7] = {7, 8, 9, 10, 11, 12, 13};
+
 
 // Mapa para display ANODO COMUM (0 = acende, 1 = apaga) na ordem {C, E, D, G, F, B, A}
 const byte mapaDigitos[8][7] = {
@@ -25,34 +29,42 @@ const byte mapaDigitos[8][7] = {
   {0, 1, 1, 1, 1, 0, 0}  // 7
 };
 
+
 const int LIMITE_VAGAS    = 7;
 const int ANGULO_FECHADA  = 0;
 const int ANGULO_ABERTA   = 90;
-const int LIMIAR_BLOQUEIO = 400;
+const int LIMIAR_BLOQUEIO = 825;
+
 
 Servo cancela;
+
 
 int carrosDentro = 0;
 bool carroBloqueandoAnterior = false;
 bool botaoSaidaAnterior = HIGH;
 
-void atualizarDisplay(int numero){
-  for(int i = 0; i < 7; i++){
+
+void atualizarDisplay(int numero) {
+  for (int i = 0; i < 6; i++) {
     digitalWrite(pinosDisplay[i], mapaDigitos[numero][i]);
   }
 }
+
 
 void abrirEFecharCancela() {
   cancela.write(ANGULO_ABERTA);
   digitalWrite(PINO_LED_VERM, LOW);
   digitalWrite(PINO_LED_VERD, HIGH);
 
+
   delay(2500);
+
 
   // Apaga o LED verde, desce a cancela e faz o LED vermelho piscar
   digitalWrite(PINO_LED_VERD, LOW);
   int passo = (ANGULO_ABERTA >= ANGULO_FECHADA) ? -1 : 1;
   bool ledVermEstado = HIGH;
+
 
   for (int ang = ANGULO_ABERTA; ang != ANGULO_FECHADA; ang += passo) {
     cancela.write(ang);
@@ -61,9 +73,12 @@ void abrirEFecharCancela() {
     delay(25);
   }
 
+
   cancela.write(ANGULO_FECHADA);
   digitalWrite(PINO_LED_VERM, HIGH);
 }
+
+
 void setup() {
   pinMode(PINO_BUZZER, OUTPUT);
   pinMode(PINO_BOTAO_SAIDA, INPUT_PULLUP);
@@ -74,7 +89,7 @@ void setup() {
   Serial.begin(9600);
 
 
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 6; i++) {
     pinMode(pinosDisplay[i], OUTPUT);
   }
 
@@ -85,9 +100,7 @@ void setup() {
 
 
   carrosDentro = 0;
-  for (int i = 0; i < 7; i++) {
-    digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
-  }
+  atualizarDisplay(carrosDentro);
 
 
   digitalWrite(PINO_LED_VERM, HIGH);
@@ -98,6 +111,7 @@ void setup() {
   delay(200);
   carroBloqueandoAnterior = (analogRead(PINO_LDR) < LIMIAR_BLOQUEIO);
 }
+
 
 void loop() {
   int leituraLDR = analogRead(PINO_LDR);
@@ -110,11 +124,7 @@ void loop() {
   if (carroBloqueandoAtual && !carroBloqueandoAnterior) {
     if (carrosDentro < LIMITE_VAGAS) {
       carrosDentro++;
-
-
-      for (int i = 0; i < 7; i++) {
-        digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
-      }
+      atualizarDisplay(carrosDentro);
 
 
       tone(PINO_BUZZER, 1200, 150);
@@ -135,18 +145,14 @@ void loop() {
       }
     }
   }
-    carroBloqueandoAnterior = carroBloqueandoAtual;
+  carroBloqueandoAnterior = carroBloqueandoAtual;
 
 
   bool botaoSaidaAtual = digitalRead(PINO_BOTAO_SAIDA);
   if (botaoSaidaAnterior == HIGH && botaoSaidaAtual == LOW) {
     if (carrosDentro > 0) {
       carrosDentro--;
-
-
-      for (int i = 0; i < 7; i++) {
-        digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
-      }
+      atualizarDisplay(carrosDentro);
 
 
       tone(PINO_BUZZER, 1000, 120);
@@ -160,4 +166,3 @@ void loop() {
   }
   botaoSaidaAnterior = botaoSaidaAtual;
 }
-  
