@@ -30,7 +30,7 @@ const byte mapaDigitos[8][7] = {
 };
 
 
-const int LIMITE_VAGAS    = 7;
+const int LIMITE_VAGAS    = 6;
 const int ANGULO_FECHADA  = 0;
 const int ANGULO_ABERTA   = 90;
 const int LIMIAR_BLOQUEIO = 825;
@@ -45,7 +45,7 @@ bool botaoSaidaAnterior = HIGH;
 
 
 void atualizarDisplay(int numero) {
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 7; i++) {
     digitalWrite(pinosDisplay[i], mapaDigitos[numero][i]);
   }
 }
